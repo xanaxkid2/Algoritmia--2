@@ -123,8 +123,30 @@ function ventasDelDia(ventas, fecha) {
   };
 }
  
+function totalCiudadCadena(ventas, ciudad) {
+  const buscada = normalizarCiudad(ciudad);
+  return ventas
+    .map((venta) => ({ ...venta, ciudad: normalizarCiudad(venta.ciudad) }))
+    .filter((venta) => venta.ciudad === buscada)
+    .map((venta) => valorVenta(venta))
+    .reduce((total, valor) => total + valor, 0);
+}
+ 
+function totalCiudadUnaPasada(ventas, ciudad) {
+  const buscada = normalizarCiudad(ciudad);
+  let total = 0;
+  for (const venta of ventas) {
+    if (normalizarCiudad(venta.ciudad) === buscada) {
+      total += valorVenta(venta);
+    }
+  }
+  return total;
+}
+ 
 module.exports = {
   esValida,
+  formatearCiudad,
+  normalizarCiudad,
   valorVenta,
   totalVendido,
   unidadesVendidas,
@@ -138,5 +160,7 @@ module.exports = {
   unidadesPorProducto,
   topProductosPorValor,
   ventasDelDia,
+  totalCiudadCadena,
+  totalCiudadUnaPasada,
 };
  

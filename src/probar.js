@@ -204,5 +204,51 @@ for (const funcion of [inst.totalVendidoContado, inst.ventaMayorContada, inst.to
   assert.strictEqual(contarOperaciones(funcion, vacio), 0);
 }
  
+ 
+const ventasMuchas = gen.generarVentas(10000);
+for (const ciudad of [...gen.CIUDADES, "  MEDELLÍN ", "bogotá", "Quito"]) {
+  assert.strictEqual(a.totalCiudadCadena(ventasMuchas, ciudad), a.totalCiudadUnaPasada(ventasMuchas, ciudad));
+  assert.strictEqual(a.totalCiudadUnaPasada(ventasMuchas, ciudad), a.ventasPorCiudad(ventasMuchas, ciudad));
+}
+const sumaPorCiudad = gen.CIUDADES.map((c) => a.totalCiudadUnaPasada(ventasMuchas, c)).reduce((x, y) => x + y, 0);
+assert.strictEqual(sumaPorCiudad, a.totalVendido(ventasMuchas));
+ 
+assert.strictEqual(a.totalCiudadCadena(completo, "Medellín"), 356000);
+assert.strictEqual(a.totalCiudadUnaPasada(completo, "Medellín"), 356000);
+assert.strictEqual(a.totalCiudadCadena(vacio, "Medellín"), 0);
+assert.strictEqual(a.totalCiudadUnaPasada(vacio, "Medellín"), 0);
+ 
+const ciudadAntes = ventas[4].ciudad;
+a.totalCiudadCadena(ventas, "Medellín");
+assert.strictEqual(ventas[4].ciudad, ciudadAntes);
+ 
+const contadorCadena = inst.crearContadorMemoria();
+assert.strictEqual(inst.totalCiudadCadenaContada(completo, "Medellín", contadorCadena), 356000);
+assert.deepStrictEqual(contadorCadena, { recorridos: 4, visitas: 32, arreglosNuevos: 3, elementosNuevos: 20, objetosNuevos: 12 });
+ 
+const contadorUnaPasada = inst.crearContadorMemoria();
+assert.strictEqual(inst.totalCiudadUnaPasadaContada(completo, "Medellín", contadorUnaPasada), 356000);
+assert.deepStrictEqual(contadorUnaPasada, { recorridos: 1, visitas: 12, arreglosNuevos: 0, elementosNuevos: 0, objetosNuevos: 0 });
+ 
+const contadorCadenaVacio = inst.crearContadorMemoria();
+inst.totalCiudadCadenaContada(vacio, "Medellín", contadorCadenaVacio);
+assert.deepStrictEqual(contadorCadenaVacio, { recorridos: 4, visitas: 0, arreglosNuevos: 3, elementosNuevos: 0, objetosNuevos: 0 });
+ 
+const deMedellin = ventasMuchas.filter((venta) => venta.ciudad === "Medellín").length;
+const contadorCadenaMuchas = inst.crearContadorMemoria();
+const contadorUnaPasadaMuchas = inst.crearContadorMemoria();
+assert.strictEqual(
+  inst.totalCiudadCadenaContada(ventasMuchas, "Medellín", contadorCadenaMuchas),
+  inst.totalCiudadUnaPasadaContada(ventasMuchas, "Medellín", contadorUnaPasadaMuchas)
+);
+assert.deepStrictEqual(contadorCadenaMuchas, {
+  recorridos: 4,
+  visitas: 2 * 10000 + 2 * deMedellin,
+  arreglosNuevos: 3,
+  elementosNuevos: 10000 + 2 * deMedellin,
+  objetosNuevos: 10000,
+});
+assert.deepStrictEqual(contadorUnaPasadaMuchas, { recorridos: 1, visitas: 10000, arreglosNuevos: 0, elementosNuevos: 0, objetosNuevos: 0 });
+ 
 console.log("Todas las pruebas pasaron.");
  
