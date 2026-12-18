@@ -150,5 +150,59 @@ assert.strictEqual(
   11
 );
  
+ 
+const gen = require("./generador");
+const inst = require("./instrumentadas");
+ 
+assert.deepStrictEqual(gen.generarVentas(0), []);
+assert.throws(() => gen.generarVentas(-1), RangeError);
+assert.throws(() => gen.generarVentas(2.5), RangeError);
+ 
+const muestra = gen.generarVentas(300);
+assert.strictEqual(muestra.length, 300);
+muestra.forEach((venta, posicion) => {
+  assert.deepStrictEqual(Object.keys(venta), Object.keys(ventas[0]));
+  assert.strictEqual(venta.id, posicion + 1);
+  assert.ok(gen.FECHAS.includes(venta.fecha));
+  assert.match(venta.cliente, /^C\d{2,}$/);
+  const numeroCliente = Number(venta.cliente.slice(1));
+  assert.ok(numeroCliente >= 1 && numeroCliente <= 100);
+  const indice = gen.PRODUCTOS.indexOf(venta.producto);
+  assert.ok(indice >= 0);
+  assert.strictEqual(venta.precioUnitario, gen.PRECIOS[indice]);
+  assert.ok(gen.CIUDADES.includes(venta.ciudad));
+  assert.ok(Number.isInteger(venta.cantidad) && venta.cantidad >= 1 && venta.cantidad <= 5);
+});
+ 
+assert.deepStrictEqual(gen.generarVentas(1, () => 0), [
+  { id: 1, fecha: "2026-09-01", cliente: "C01", producto: "Origen Huila 500 g", ciudad: "Medellín", cantidad: 1, precioUnitario: 42000 },
+]);
+assert.deepStrictEqual(gen.generarVentas(1, () => 0.9999999), [
+  { id: 1, fecha: "2026-09-06", cliente: "C01", producto: "Molino manual", ciudad: "Bucaramanga", cantidad: 5, precioUnitario: 120000 },
+]);
+assert.strictEqual(gen.generarVentas(6, () => 0.9999999)[0].cliente, "C02");
+ 
+for (const datos of [completo, uno, vacio, soloCero]) {
+  assert.strictEqual(inst.totalVendidoContado(datos, inst.crearContador()), a.totalVendido(datos));
+  assert.strictEqual(inst.ventaMayorContada(datos, inst.crearContador()), a.ventaMayor(datos));
+  assert.deepStrictEqual(inst.totalPorCiudadContado(datos, inst.crearContador()), a.totalPorCiudad(datos));
+}
+ 
+const contarOperaciones = (funcion, datos) => {
+  const contador = inst.crearContador();
+  funcion(datos, contador);
+  return contador.operaciones;
+};
+assert.strictEqual(contarOperaciones(inst.totalVendidoContado, completo), 12);
+assert.strictEqual(contarOperaciones(inst.ventaMayorContada, completo), 45);
+assert.strictEqual(contarOperaciones(inst.totalPorCiudadContado, completo), 24);
+assert.strictEqual(contarOperaciones(inst.totalVendidoContado, uno), 1);
+assert.strictEqual(contarOperaciones(inst.ventaMayorContada, uno), 3);
+assert.strictEqual(contarOperaciones(inst.totalPorCiudadContado, uno), 2);
+assert.strictEqual(contarOperaciones(inst.ventaMayorContada, soloCero), 2);
+for (const funcion of [inst.totalVendidoContado, inst.ventaMayorContada, inst.totalPorCiudadContado]) {
+  assert.strictEqual(contarOperaciones(funcion, vacio), 0);
+}
+ 
 console.log("Todas las pruebas pasaron.");
  
