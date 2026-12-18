@@ -1,6 +1,7 @@
 
 module.exports = {};
 
+
 function esValida(venta) {
   return venta.cantidad > 0;
 }

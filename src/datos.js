@@ -1,4 +1,3 @@
-
 const ventas = [
   { id: 1,  fecha: "2026-09-01", cliente: "C01", producto: "Origen Huila 500 g",  ciudad: "Medellín", cantidad: 2, precioUnitario: 42000 },
   { id: 2,  fecha: "2026-09-01", cliente: "C02", producto: "Origen Nariño 250 g", ciudad: "Bogotá",   cantidad: 1, precioUnitario: 26000 },
@@ -13,5 +12,6 @@ const ventas = [
   { id: 11, fecha: "2026-09-06", cliente: "C01", producto: "Prensa francesa",     ciudad: "Medellín", cantidad: 1, precioUnitario: 95000 },
   { id: 12, fecha: "2026-09-06", cliente: "C08", producto: "Origen Nariño 250 g", ciudad: "Bogotá",   cantidad: 3, precioUnitario: 26000 },
 ];
-
+ 
 module.exports = { ventas };
+ 
